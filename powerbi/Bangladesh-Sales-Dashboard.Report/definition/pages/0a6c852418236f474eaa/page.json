@@ -1,0 +1,66 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "0a6c852418236f474eaa",
+  "displayName": "Sales Overview",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F9FAFB'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "c6a251d706a29fac4af4",
+      "target": "189d66e2fdfa4aa60236",
+      "type": "DataFilter"
+    },
+    {
+      "source": "f6f1587b1e3c686f324a",
+      "target": "61d5fbbeab13bd8c5a09",
+      "type": "DataFilter"
+    },
+    {
+      "source": "f6f1587b1e3c686f324a",
+      "target": "189d66e2fdfa4aa60236",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c6a251d706a29fac4af4",
+      "target": "61d5fbbeab13bd8c5a09",
+      "type": "DataFilter"
+    },
+    {
+      "source": "61d5fbbeab13bd8c5a09",
+      "target": "189d66e2fdfa4aa60236",
+      "type": "DataFilter"
+    },
+    {
+      "source": "189d66e2fdfa4aa60236",
+      "target": "61d5fbbeab13bd8c5a09",
+      "type": "DataFilter"
+    }
+  ]
+}

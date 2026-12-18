@@ -1,0 +1,55 @@
+table Returns
+	lineageTag: 84a45981-2186-42e0-b829-652972d844cb
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 5d271f0d-1a78-4c85-9d6d-9bac48530db1
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Return Date'
+		dataType: dateTime
+		formatString: mm/dd/yy
+		lineageTag: 582128f7-d666-4237-b9d2-836bb2049f7a
+		summarizeBy: none
+		sourceColumn: Return Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Return Reason'
+		dataType: string
+		lineageTag: 5b8bf2f8-ab40-43e3-a86e-1abce6f192f9
+		summarizeBy: none
+		sourceColumn: Return Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Column 2' = YEAR(Returns[Return Date])
+		formatString: 0
+		lineageTag: cabaaeab-94f2-43f8-a7d2-7f85b1dfdea7
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Returns = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("F:\Data Analysis-Ostad\Power BI\Ostad Dataset\2026-10-06T12-27-21.545Z-Module_11_Assignment_Datasets.xlsx"), null, true),
+				    Returns_Sheet = Source{[Item="Returns",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Returns_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Return Date", type date}, {"Return Reason", type text}, {"Return Status", type text}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Order ID", "Return Date", "Return Reason"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

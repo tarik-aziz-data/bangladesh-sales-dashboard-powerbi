@@ -1,0 +1,82 @@
+table Dim_Calendar
+	lineageTag: a9c08707-3a02-4afd-9040-a9fd9d43822f
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: mm/dd/yyyy
+		lineageTag: 49e69fb6-8c93-4df6-8c73-27d591ce0485
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [dATE]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Month
+		formatString: 0
+		lineageTag: 18db8989-2bf6-4b95-8d0f-d3f0e44201fd
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Name of The Month'
+		lineageTag: 3fb15246-734b-48c9-baab-1fb6e4d8fd8a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Name of The Month]
+		sortByColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Start of The Month'
+		formatString: mm/dd/yyyy
+		lineageTag: 7cb84600-e296-4a8e-b021-adcb9fda229c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Start of The Month]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		formatString: 0
+		lineageTag: cfb1c1c9-02b4-49de-8126-eaa1b3b07ff0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		formatString: 0
+		lineageTag: edd92d6a-c0c4-4d37-a81e-ed521cbd5885
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Calendar = calculated
+		mode: import
+		source =
+				
+				VAR alldates = UNION(
+				    SELECTCOLUMNS(Returns,"Date", Returns[Return Date]),
+				    SELECTCOLUMNS(Sales, "Date", Sales[Order Date]))
+				RETURN
+				ADDCOLUMNS(CALENDAR(
+				    MINX(Sales, Sales[Order Date]),
+				    MAXX(Returns, Returns[Return Date])),
+				    "Month", MONTH([Date]),
+				    "Name of The Month", FORMAT([Date], "MMMM"),
+				    "Start of The Month", EOMONTH([Date], -1) + 1,
+				    "Year", YEAR([Date]),
+				    "Quarter", QUARTER([Date]))
+
+	annotation PBI_Id = 8ab77de33b5c441e85f308724e024c64
+

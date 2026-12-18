@@ -1,0 +1,8 @@
+relationship aae87e96-e205-10dc-4d12-7cc51cc001c0
+	fromColumn: Sales.'Order Date'
+	toColumn: Dim_Calendar.Date
+
+relationship 40232c42-615e-2619-328e-623a63790e0b
+	fromColumn: Returns.'Return Date'
+	toColumn: Dim_Calendar.Date
+

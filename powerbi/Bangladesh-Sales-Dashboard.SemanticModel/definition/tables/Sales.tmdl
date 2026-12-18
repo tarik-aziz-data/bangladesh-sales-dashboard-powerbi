@@ -1,0 +1,130 @@
+table Sales
+	lineageTag: 3a1b5794-f6cd-45c9-b6c2-26a240b64a8e
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 3ba37abd-2e6d-444a-8aa6-918051626303
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: mm/dd/yy
+		lineageTag: 5a1a7af7-6bdd-4be1-bb51-3c4b67d45481
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Category
+		dataType: string
+		lineageTag: 9ca925d6-588d-47b6-af9e-be710d2ff074
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: 3032d012-64a7-454a-87a4-47025fc65f58
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: d0c4885e-a167-4d43-89c5-300298570f1c
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: 957aed0d-d5fa-41a2-a14b-3195d732a4da
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 5e2c8110-63e5-4840-8ec5-64da1c7b1499
+		dataCategory: Place
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c97096a-016d-45eb-97b5-827ca66b454c
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: double
+		lineageTag: 44f60500-accf-49a8-97c0-f274359b8110
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Discount
+		dataType: double
+		lineageTag: d82aad5f-4cc8-4a3b-b5da-9aaae817c80c
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Sales
+		dataType: double
+		lineageTag: feea5e59-f234-4f58-9b7c-6c9a692149bb
+		summarizeBy: sum
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Profit
+		dataType: double
+		lineageTag: 715e4326-fbab-430a-9518-8afd5447c117
+		summarizeBy: sum
+		sourceColumn: Profit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("F:\Data Analysis-Ostad\Power BI\Ostad Dataset\2026-10-06T12-27-21.545Z-Module_11_Assignment_Datasets.xlsx"), null, true),
+				    Sales_Sheet = Source{[Item="Sales",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sales_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Order Date", type date}, {"Category", type text}, {"Subcategory", type text}, {"Region", type text}, {"Segment", type text}, {"City", type text}, {"Salesperson", type text}, {"Quantity", Int64.Type}, {"Unit Price", type number}, {"Discount", type number}, {"Sales", type number}, {"Profit", type number}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Order ID", "Order Date", "Category", "Subcategory", "Region", "Segment", "City", "Quantity", "Unit Price", "Discount", "Sales", "Profit"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

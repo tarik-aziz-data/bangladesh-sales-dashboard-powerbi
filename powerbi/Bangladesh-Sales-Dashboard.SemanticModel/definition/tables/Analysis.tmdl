@@ -1,0 +1,172 @@
+table Analysis
+	lineageTag: a9500751-eee6-48ca-9fcf-c4fbfe17dbe2
+
+	measure 'Total Sales' = CALCULATE(SUM(Sales[Sales]), ALL(Dim_Calendar[Name of The Month]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: CY
+		lineageTag: c297036e-fa96-4572-b480-2b20b2919319
+		dataCategory: Uncategorized
+
+	measure 'Total Profit' = SUM(Sales[Profit])
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: CY
+		lineageTag: 6f3ee692-8857-463e-9284-1acc2585a00a
+
+	measure 'Returned Orders' =
+			DIVIDE(
+			    DISTINCTCOUNT(Returns[Order ID]),
+			    DISTINCTCOUNT(Sales[Order ID]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: CY
+		lineageTag: 835382e8-4e27-4665-87fe-1788c7db647a
+
+	measure 'Total Sales PY' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dim_Calendar[Date]))
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: PY
+		lineageTag: 3856e934-aaa9-48d5-939a-c77c4efee746
+
+	measure 'Total Profit PY' = CALCULATE([Total Profit], SAMEPERIODLASTYEAR(Dim_Calendar[Date]))
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: PY
+		lineageTag: 49929b32-f0dd-4fbf-b49c-b77722a1de49
+
+	measure 'Returned Orders PY' = CALCULATE([Returned Orders], SAMEPERIODLASTYEAR(Dim_Calendar[Date]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: PY
+		lineageTag: dc335ff0-4cdc-4465-aa35-bf14bd7f9827
+
+	measure 'YoY Sales Growth' =
+			CALCULATE(IF(OR(
+			    ISBLANK([Total Sales]), ISBLANK([Total Sales PY])), BLANK(),
+			    DIVIDE([Total Sales] - [Total Sales PY], [Total Sales PY])), ALL(Dim_Calendar[Name of The Month]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: CY vs PY
+		lineageTag: 84c70160-708e-46c1-9fa5-db8dc5779b71
+
+	measure 'Profit Growth' = ```
+			IF(OR(
+			    ISBLANK([Total Profit]), ISBLANK([Total Profit PY])), BLANK(),
+			    DIVIDE([Total Profit] - [Total Profit PY], [Total Profit PY]))
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: CY vs PY
+		lineageTag: 85390918-1a1e-4699-aac8-af8d7d247265
+
+	measure 'Returned Rate Growth' =
+			IF(OR(
+			    ISBLANK([Total Orders]), ISBLANK([Total Orders PY])), BLANK(),
+			    DIVIDE([Returned Orders] - [Returned Orders PY], [Returned Orders PY]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: CY vs PY
+		lineageTag: 2cc31fea-2af5-4d03-9e68-782c2df4abda
+
+	measure 'Current Month Sales' = CALCULATE([Total Sales], DATESMTD(Dim_Calendar[Date]))
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: CY
+		lineageTag: 0d928c0d-1782-4a34-ad26-42996382aa66
+
+	measure 'Previous Month Sales' = CALCULATE([Total Sales], PREVIOUSMONTH(Dim_Calendar[Date]))
+		displayFolder: PY
+		lineageTag: e394d7ae-54fa-4dd3-b907-fcfdd70b965f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MoM Sales Growth' =
+			IF(or(
+			    ISBLANK([Current Month Sales]), ISBLANK([Previous Month Sales])), BLANK(),
+			    DIVIDE([Current Month Sales] - [Previous Month Sales], [Previous Month Sales]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: CY vs PY
+		lineageTag: a522f45f-655a-4420-8971-d7b84863396e
+
+	measure 'Formatted Total Sales' =
+			IF(OR(
+			    ISBLANK([Total Sales PY]), ISBLANK([YoY Sales Growth])), BLANK(),
+			    IF([YoY Sales Growth] > 0, "▲", "▼"))
+		displayFolder: Other
+		lineageTag: 673c65ae-a9f0-4983-b6a7-be7869dd28b8
+
+	measure 'Total Sales Color' =
+			IF(ISBLANK([YoY Sales Growth]),
+			BLANK(), IF([YoY Sales Growth] > 0, "Green", "Red"))
+		displayFolder: Other
+		lineageTag: 0ce83e15-4243-4d39-bbd7-658acfc630fa
+
+	measure 'Total Orders' = DISTINCTCOUNT(Sales[Order ID])
+		formatString: 0
+		displayFolder: CY
+		lineageTag: 3389e29a-5bcc-4617-bd70-b04bde7ca505
+
+	measure 'Total Orders PY' = CALCULATE([Total Orders], SAMEPERIODLASTYEAR(Dim_Calendar[Date]))
+		formatString: 0
+		displayFolder: PY
+		lineageTag: c0d51133-f1f0-4744-85f4-6e9786724731
+
+	measure 'Orders Growth' =
+			IF(OR(
+			    ISBLANK([Total Orders]), ISBLANK([Total Orders PY])), BLANK(),
+			    DIVIDE([Total Orders] - [Total Orders PY], [Total Orders PY]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: CY vs PY
+		lineageTag: d4791663-914f-4ad2-b443-a55c33f461fc
+
+	measure 'Total Return' = DISTINCTCOUNT(Returns[Order ID])
+		formatString: 0
+		displayFolder: CY
+		lineageTag: 80cbb196-bd6f-4147-b9dd-46c6be1d76da
+
+	measure 'Formatted YoY Profit Growth' =
+			IF(ISBLANK([Profit Growth]), BLANK(),
+			IF([Profit Growth] > 0, "▲", "▼"))
+		displayFolder: Other
+		lineageTag: a9cabb7b-551b-4095-af93-b5b61a27c889
+
+	measure 'Total Profit Color' =
+			IF(ISBLANK([Profit Growth]), BLANK(),
+			IF([Profit Growth] > 0, "Green", "Red"))
+		displayFolder: Other
+		lineageTag: 3f4785d4-ae33-45ac-b0fc-03fc235424c7
+
+	measure 'Formatted Total Order' =
+			IF(ISBLANK([Orders Growth]), BLANK(),
+			IF([Orders Growth] > 0, "▲","▼"))
+		displayFolder: Other
+		lineageTag: ecf48eb2-f6dc-488a-8dbe-77a755c33255
+
+	measure 'Total Order Color' =
+			IF(ISBLANK([Orders Growth]), BLANK(),
+			IF([Orders Growth] > 0, "Green", "Red"))
+		displayFolder: Other
+		lineageTag: 3f23c3a2-f16b-453f-ae6b-d78cc8ebd964
+
+	measure 'Formatted Returned Orders' =
+			IF(ISBLANK([Returned Rate Growth]), BLANK(),
+			IF([Returned Rate Growth]> 0, "▲", "▼"))
+		displayFolder: Other
+		lineageTag: c56c8a37-0dcf-4307-9c73-65a395a69564
+
+	measure 'Returned Order Color' =
+			IF(ISBLANK([Returned Rate Growth]), BLANK(),
+			IF([Returned Rate Growth]>0, "Red", "Green"))
+		displayFolder: Other
+		lineageTag: 8e533794-bc4a-4899-849b-f94238c7de8d
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 86a6c4ab-acc2-424b-8358-d08fec984b3b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Analysis = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = edf00a2e2d8144e78c15da34e54ddc82
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+
